@@ -136,7 +136,7 @@ export default function ChatScreen() {
         contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
         onContentSizeChange={scrollToBottom}
-        ListFooterComponent={loading ? <TypingIndicator /> : null}
+        ListFooterComponent={loading ? <TypingIndicator /> : undefined}
       />
 
       <Animated.View style={[styles.inputWrap, { opacity: inputAnim.opacity }]}>

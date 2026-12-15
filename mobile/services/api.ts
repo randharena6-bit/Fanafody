@@ -1,10 +1,10 @@
 import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 
-const DEVICE_HOST = '192.168.1.100';
-const API_BASE = Platform.select({
-  web: 'http://localhost:3000/api',
-  default: `http://${DEVICE_HOST}:3000/api`,
-});
+const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
+const webHost = Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.hostname : undefined;
+const API_BASE = (process.env.EXPO_PUBLIC_API_URL ||
+  `http://${webHost || devHost || (Platform.OS === 'android' ? '10.0.2.2' : 'localhost')}:3000/api`).replace(/\/$/, '');
 
 let authToken: string | null = null;
 
@@ -21,7 +21,12 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   if (authToken) {
     headers['Authorization'] = `Bearer ${authToken}`;
   }
-  const res = await fetch(`${API_BASE}${path}`, { ...options, headers: { ...headers, ...options?.headers } });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, { ...options, headers: { ...headers, ...options?.headers } });
+  } catch {
+    throw new Error('Impossible de joindre le serveur. Vérifiez qu’il est lancé et que votre appareil est connecté au même réseau.');
+  }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ message: res.statusText }));
     throw new Error(err.message || `HTTP ${res.status}`);

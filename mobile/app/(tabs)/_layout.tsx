@@ -41,28 +41,28 @@ export default function TabLayout() {
         name="index"
         options={{
           title: "Aujourd'hui",
-          tabBarIcon: ({ color, focused }) => <TabIcon name="index" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="index" color={typeof color === 'string' ? color : Colors.primary} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
           title: 'Historique',
-          tabBarIcon: ({ color, focused }) => <TabIcon name="history" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="history" color={typeof color === 'string' ? color : Colors.primary} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="chat"
         options={{
           title: 'Chat',
-          tabBarIcon: ({ color, focused }) => <TabIcon name="chat" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="chat" color={typeof color === 'string' ? color : Colors.primary} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: 'Profil',
-          tabBarIcon: ({ color, focused }) => <TabIcon name="profile" color={color} focused={focused} />,
+          tabBarIcon: ({ color, focused }) => <TabIcon name="profile" color={typeof color === 'string' ? color : Colors.primary} focused={focused} />,
         }}
       />
     </Tabs>

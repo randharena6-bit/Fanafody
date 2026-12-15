@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Animated, Dimensions } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, Animated, Dimensions } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../services/auth';
@@ -14,6 +14,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
 
   const titleOpacity = useRef(new Animated.Value(0)).current;
   const titleTranslate = useRef(new Animated.Value(30)).current;
@@ -40,16 +41,17 @@ export default function LoginScreen() {
   }, []);
 
   async function handleLogin() {
-    if (!email || !password) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+    if (!email.trim() || !password) {
+      setError('Veuillez remplir tous les champs');
       return;
     }
+    setError('');
     setLoading(true);
     try {
-      await signIn(email, password);
+      await signIn(email.trim(), password);
       router.replace('/(tabs)');
-    } catch (err: any) {
-      Alert.alert('Erreur', err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'La connexion a échoué.');
     } finally {
       setLoading(false);
     }
@@ -70,6 +72,7 @@ export default function LoginScreen() {
         </Animated.View>
 
         <Animated.View style={[styles.form, { opacity: formOpacity, transform: [{ translateY: formTranslate }] }]}>
+          {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
           <View style={styles.inputWrap}>
             <Ionicons name="mail-outline" size={18} color={Colors.textMuted} style={styles.inputIcon} />
             <TextInput
@@ -141,6 +144,7 @@ const styles = StyleSheet.create({
   appName: { fontSize: 32, fontWeight: '800', color: Colors.text, letterSpacing: 0.5 },
   subtitle: { color: Colors.textSecondary, marginTop: 8, fontSize: 16, fontWeight: '500' },
   form: { gap: 14 },
+  error: { color: '#b42318', textAlign: 'center' },
   inputWrap: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: Colors.card, borderRadius: Radius.md,
